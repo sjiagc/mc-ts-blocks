@@ -3,6 +3,9 @@
 A NeoForge mod for Minecraft 26.3 (NeoForge 26.3.0.100) that adds two redstone blocks. Both are
 registered in the `ts` namespace; the mod id is `tsblocks`.
 
+How to play with it: the [user manual](doc/user-manual.md). How it works inside: the
+[design doc](doc/design.md).
+
 ## Switch block (`ts:switch_block`)
 
 A silver block that is either active or inactive.
