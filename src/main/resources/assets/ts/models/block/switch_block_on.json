@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "ts:block/switch_block_front_on",
+    "side": "ts:block/switch_block_on",
+    "top": "ts:block/switch_block_on"
+  }
+}

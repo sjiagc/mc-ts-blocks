@@ -1,0 +1,134 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "turning": "false"
+      },
+      "apply": {
+        "model": "ts:block/wire_center"
+      }
+    },
+    {
+      "when": {
+        "turning": "true"
+      },
+      "apply": {
+        "model": "ts:block/wire_center_turn"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "side|up"
+          },
+          {
+            "turning": "false",
+            "south": "side|up",
+            "north": "none",
+            "east": "none",
+            "west": "none"
+          }
+        ]
+      },
+      "apply": {
+        "model": "ts:block/wire_side"
+      }
+    },
+    {
+      "when": {
+        "north": "up"
+      },
+      "apply": {
+        "model": "ts:block/wire_up"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "east": "side|up"
+          },
+          {
+            "turning": "false",
+            "west": "side|up",
+            "east": "none",
+            "north": "none",
+            "south": "none"
+          }
+        ]
+      },
+      "apply": {
+        "model": "ts:block/wire_side",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "up"
+      },
+      "apply": {
+        "model": "ts:block/wire_up",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "south": "side|up"
+          },
+          {
+            "turning": "false",
+            "north": "side|up",
+            "south": "none",
+            "east": "none",
+            "west": "none"
+          }
+        ]
+      },
+      "apply": {
+        "model": "ts:block/wire_side",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "up"
+      },
+      "apply": {
+        "model": "ts:block/wire_up",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "west": "side|up"
+          },
+          {
+            "turning": "false",
+            "east": "side|up",
+            "west": "none",
+            "north": "none",
+            "south": "none"
+          }
+        ]
+      },
+      "apply": {
+        "model": "ts:block/wire_side",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "up"
+      },
+      "apply": {
+        "model": "ts:block/wire_up",
+        "y": 270
+      }
+    }
+  ]
+}

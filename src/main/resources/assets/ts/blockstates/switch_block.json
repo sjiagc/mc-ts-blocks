@@ -1,0 +1,48 @@
+{
+  "variants": {
+    "active=false,facing=north": {
+      "model": "ts:block/switch_block"
+    },
+    "active=false,facing=east": {
+      "model": "ts:block/switch_block",
+      "y": 90
+    },
+    "active=false,facing=south": {
+      "model": "ts:block/switch_block",
+      "y": 180
+    },
+    "active=false,facing=west": {
+      "model": "ts:block/switch_block",
+      "y": 270
+    },
+    "active=false,facing=up": {
+      "model": "ts:block/switch_block_vertical"
+    },
+    "active=false,facing=down": {
+      "model": "ts:block/switch_block_vertical",
+      "x": 180
+    },
+    "active=true,facing=north": {
+      "model": "ts:block/switch_block_on"
+    },
+    "active=true,facing=east": {
+      "model": "ts:block/switch_block_on",
+      "y": 90
+    },
+    "active=true,facing=south": {
+      "model": "ts:block/switch_block_on",
+      "y": 180
+    },
+    "active=true,facing=west": {
+      "model": "ts:block/switch_block_on",
+      "y": 270
+    },
+    "active=true,facing=up": {
+      "model": "ts:block/switch_block_vertical_on"
+    },
+    "active=true,facing=down": {
+      "model": "ts:block/switch_block_vertical_on",
+      "x": 180
+    }
+  }
+}
