@@ -6,7 +6,8 @@ anyone changing the code. For what the mod does from a player's point of view, s
 
 - **Platform:** Minecraft 26.3, NeoForge 26.3.0.100, Java 25, built with ModDevGradle.
 - **Dependencies:** ts-common (`ts_common`), the shared TS library mod. It is a required dependency in
-  `neoforge.mods.toml` and comes from the shared Maven folder `../mvn-repo`.
+  `neoforge.mods.toml` and comes from the shared Maven folder `mvn_repo` (`../mvn-repo` by default; a
+  git-ignored `local.properties` can override it, or any other key in `gradle.properties`).
   Both recipes use its recipe type `ts:crafting_shaped`, so they show in the recipe book's TS tab.
   ts-common has no shapeless TS type, so the wire recipe is shaped (redstone above copper).
   The advancements that unlock the recipes are in its TS advancement tab: `ts:wire` (parent

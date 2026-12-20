@@ -9,6 +9,15 @@ tasks.named('wrapper', Wrapper).configure {
     distributionType = Wrapper.DistributionType.BIN
 }
 
+// local.properties (not in git) overrides gradle.properties for this checkout, e.g. mvn_repo=D:/maven/ts.
+// Load it before anything reads a property.
+var localProperties = file('local.properties')
+if (localProperties.exists()) {
+    var props = new Properties()
+    localProperties.withInputStream { props.load(it) }
+    props.each { key, value -> project.ext.set(key as String, value) }
+}
+
 version = mod_version
 group = mod_group_id
 
@@ -21,9 +30,9 @@ sourceSets.main.resources {
 }
 
 repositories {
-    // ts-common publishes itself here (`./gradlew publish` in ../mc-ts-common).
+    // The shared TS Maven repo (mvn_repo); ts-common publishes itself there (`./gradlew publish` in ../mc-ts-common).
     maven {
-        url = file('../mvn-repo')
+        url = file(mvn_repo)
     }
 }
 
@@ -105,6 +114,8 @@ sourceSets.main.resources.srcDir generateModMetadata
 // Regenerate it on every IDE project sync.
 neoForge.ideSyncTask generateModMetadata
 
+// `./gradlew publish` puts the jar in mvn_repo (../mvn-repo by default), the Maven repo shared with the other TS mods.
+// A relative path is from this project's folder.
 publishing {
     publications {
         register('mavenJava', MavenPublication) {
@@ -113,7 +124,7 @@ publishing {
     }
     repositories {
         maven {
-            url "file://${project.projectDir}/repo"
+            url = file(mvn_repo)
         }
     }
 }
