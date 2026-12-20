@@ -44,6 +44,13 @@ neighbour updates). Neither has a block entity: all state lives in block state p
 Resources are under `src/main/resources`: `assets/ts/` (blockstates, models, textures, names) and
 `data/` (recipes, the advancements that unlock them, loot tables, the pickaxe tag, the test structure).
 
+The mod-list icon, `src/main/resources/ts_blocks.png` (`iconFile` in `neoforge.mods.toml`, with
+`iconBlur=false`), is built by `tools/gen_mod_icon.py`, the same way Floating Base builds its icon. It puts
+the switch block's front face (`switch_block_front.png`), scaled up 3 times, on a 48 × 48 canvas, adds
+ts-common's TS icon at its own size as a badge in the top-right corner, and scales the result up 5 times
+to 240 × 240. It reads the TS icon from ts-common's sources next to this project (`../mc-ts-common`), so
+run `python tools/gen_mod_icon.py` again after either texture changes.
+
 ## 3. Switch block
 
 ### 3.1 State

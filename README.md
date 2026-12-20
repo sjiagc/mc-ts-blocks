@@ -86,7 +86,9 @@ The version used is `ts_common_version` in `gradle.properties`.
 - `src/main/resources/assets/ts/`: blockstates, models, textures and names for the `ts` content.
 - `src/main/resources/data/`: recipes, the advancements that unlock them, loot tables, the pickaxe tag, and
   an empty structure the tests use.
+- `src/main/resources/ts_blocks.png`: the icon in the mod list.
 - `src/main/templates/META-INF/neoforge.mods.toml`: mod metadata, filled in from `gradle.properties`.
+- `tools/gen_mod_icon.py`: builds the mod-list icon (see the design doc).
 
 ## License
 
