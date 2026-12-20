@@ -47,8 +47,13 @@ R G R
 C R C
 ```
 
-Both recipes appear in your recipe book as soon as you pick up a copper ingot. They are in the book's
-**TS** tab (the gold "TS" icon), and in its search tab.
+Both recipes are in your recipe book's **TS** tab (the gold "TS" icon), and in its search tab. You
+learn them through advancements in the **TS** advancement tab:
+
+1. **Wired Up:** have a copper ingot and redstone dust in your inventory. You learn the Wire recipe.
+2. **Flip the Switch:** have a wire in your inventory. You learn the Switch Block recipe.
+
+Each advancement also gives 10 experience.
 
 ### Creative mode
 

@@ -48,8 +48,15 @@ or + junctions.
   C R C
   ```
 
-Both recipes show up in the recipe book's TS tab (from ts-common) once you hold a copper ingot. They
-use the recipe type `ts:crafting_shaped`. In creative mode, both items
+Both recipes show up in the recipe book's TS tab (from ts-common). They use the recipe type
+`ts:crafting_shaped`. Advancements in the TS advancement tab unlock them:
+
+- **Wired Up** (`ts:wire`, under `ts:root`): get a copper ingot and redstone dust. Unlocks the
+  wire recipe.
+- **Flip the Switch** (`ts:switch_block`, under Wired Up): get a wire. Unlocks the switch
+  block recipe.
+
+Each gives 10 experience. In creative mode, both items
 are also in the Redstone Blocks tab and the mod's own "TS Blocks" tab.
 
 ## Building and running
@@ -77,7 +84,7 @@ The version used is `ts_common_version` in `gradle.properties`.
   - `block/SwitchBlock.java`, `block/WireBlock.java`: the two blocks.
   - `test/`: in-game tests, registered only in dev and game test runs.
 - `src/main/resources/assets/ts/`: blockstates, models, textures and names for the `ts` content.
-- `src/main/resources/data/`: recipes and their recipe-book unlocks, loot tables, the pickaxe tag, and
+- `src/main/resources/data/`: recipes, the advancements that unlock them, loot tables, the pickaxe tag, and
   an empty structure the tests use.
 - `src/main/templates/META-INF/neoforge.mods.toml`: mod metadata, filled in from `gradle.properties`.
 

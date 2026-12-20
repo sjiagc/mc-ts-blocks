@@ -1,4 +1,8 @@
 {
   "block.ts.switch_block": "Switch Block",
-  "block.ts.wire": "Wire"
+  "block.ts.wire": "Wire",
+  "advancements.ts.wire.title": "Wired Up",
+  "advancements.ts.wire.descr": "Get a copper ingot and redstone dust to learn the Wire recipe",
+  "advancements.ts.switch_block.title": "Flip the Switch",
+  "advancements.ts.switch_block.descr": "Get a wire to learn the Switch Block recipe"
 }

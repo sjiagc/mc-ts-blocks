@@ -1,0 +1,40 @@
+{
+  "parent": "ts:root",
+  "criteria": {
+    "has_copper_and_redstone": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:copper_ingot"
+          },
+          {
+            "items": "minecraft:redstone"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.ts.wire.descr"
+    },
+    "icon": {
+      "id": "ts:wire"
+    },
+    "title": {
+      "translate": "advancements.ts.wire.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_copper_and_redstone"
+    ]
+  ],
+  "rewards": {
+    "experience": 10,
+    "recipes": [
+      "ts:wire"
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "parent": "ts:wire",
+  "criteria": {
+    "has_wire": {
+      "conditions": {
+        "items": [
+          {
+            "items": "ts:wire"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.ts.switch_block.descr"
+    },
+    "icon": {
+      "id": "ts:switch_block"
+    },
+    "title": {
+      "translate": "advancements.ts.switch_block.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_wire"
+    ]
+  ],
+  "rewards": {
+    "experience": 10,
+    "recipes": [
+      "ts:switch_block"
+    ]
+  }
+}

@@ -2,11 +2,13 @@ package com.tsblocks.test;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 import com.tsblocks.TsBlocks;
 import com.tsblocks.TsContent;
 
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.FunctionGameTestInstance;
@@ -14,6 +16,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -28,14 +31,18 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import ts.mc.common.recipe.TsRecipes;
 
-/** In-game tests that the crafting recipes load, produce the right items and show in the recipe book's TS tab. */
+/**
+ * In-game tests that the crafting recipes load, produce the right items and show in the recipe book's TS tab, and
+ * that the advancements unlocking them sit in the TS advancement tab.
+ */
 public final class RecipeTests {
     private static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, TsBlocks.MODID);
     private static final Identifier STRUCTURE = Identifier.fromNamespaceAndPath(TsBlocks.MODID, "empty_8x4x8");
 
     private static final List<DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>>> TESTS = List.of(
             FUNCTIONS.register("recipe_wire", () -> RecipeTests::wire),
-            FUNCTIONS.register("recipe_switch_block", () -> RecipeTests::switchBlock));
+            FUNCTIONS.register("recipe_switch_block", () -> RecipeTests::switchBlock),
+            FUNCTIONS.register("advancements_ts_tab", () -> RecipeTests::advancements));
 
     private RecipeTests() {
     }
@@ -106,5 +113,30 @@ public final class RecipeTests {
         Item g = Items.GOLD_INGOT;
         assertCrafts(helper, 3, 3, List.of(c, r, c, r, g, r, c, r, c), TsContent.SWITCH_BLOCK_ITEM.get(), 1);
         helper.succeed();
+    }
+
+    /** TS root → Wire (unlocks the wire recipe) → Switch Block (unlocks the switch block recipe), all shown in the tab. */
+    private static void advancements(GameTestHelper helper) {
+        assertAdvancement(helper, "wire", Identifier.fromNamespaceAndPath(TsContent.NAMESPACE, "root"), "wire");
+        assertAdvancement(helper, "switch_block", Identifier.fromNamespaceAndPath(TsContent.NAMESPACE, "wire"), "switch_block");
+        helper.succeed();
+    }
+
+    private static void assertAdvancement(GameTestHelper helper, String path, Identifier parent, String recipe) {
+        Identifier id = Identifier.fromNamespaceAndPath(TsContent.NAMESPACE, path);
+        AdvancementHolder holder = helper.getLevel().getServer().getAdvancements().get(id);
+        if (holder == null) {
+            helper.fail("Advancement " + id + " is missing");
+        }
+        if (!holder.value().parent().equals(Optional.of(parent))) {
+            helper.fail("Advancement " + id + " has parent " + holder.value().parent() + ", expected " + parent);
+        }
+        if (holder.value().display().isEmpty()) {
+            helper.fail("Advancement " + id + " is not shown in a tab");
+        }
+        var recipeKey = ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(TsContent.NAMESPACE, recipe));
+        if (!holder.value().rewards().recipes().equals(List.of(recipeKey))) {
+            helper.fail("Advancement " + id + " unlocks " + holder.value().rewards().recipes() + ", expected " + recipeKey);
+        }
     }
 }

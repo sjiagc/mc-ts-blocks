@@ -9,6 +9,11 @@ anyone changing the code. For what the mod does from a player's point of view, s
   `neoforge.mods.toml` and comes from the shared Maven folder `../mvn-repo`.
   Both recipes use its recipe type `ts:crafting_shaped`, so they show in the recipe book's TS tab.
   ts-common has no shapeless TS type, so the wire recipe is shaped (redstone above copper).
+  The advancements that unlock the recipes are in its TS advancement tab: `ts:wire` (parent
+  `ts:root`, needs a copper ingot and redstone) unlocks the recipe `ts:wire`, and `ts:switch_block`
+  (parent `ts:wire`, needs a wire) unlocks the recipe `ts:switch_block`. Like the content, they are in
+  the `ts` namespace (advancement and recipe ids don't clash, as they are different registries). Each
+  gives 10 experience.
 - **Mod id:** `ts_blocks`. All game content is registered in the `ts` namespace instead
   (`ts:switch_block`, `ts:wire`), as requested. The two are kept apart on purpose; see
   [Namespaces](#namespaces).
@@ -37,7 +42,7 @@ neighbour updates). Neither has a block entity: all state lives in block state p
 | `test/*Tests.java` | Game tests; see [Testing](#6-testing). |
 
 Resources are under `src/main/resources`: `assets/ts/` (blockstates, models, textures, names) and
-`data/` (recipes and their recipe-book unlocks, loot tables, the pickaxe tag, the test structure).
+`data/` (recipes, the advancements that unlock them, loot tables, the pickaxe tag, the test structure).
 
 ## 3. Switch block
 
@@ -217,8 +222,8 @@ true.
 
 Content uses the `ts` namespace while the mod id stays `ts_blocks`. This was chosen over renaming the
 mod id to `ts`. Content registers through `DeferredRegister`s created with `"ts"` in `TsContent`, and
-its assets and data live under `assets/ts` and `data/ts`. The mod's own things (creative tab, language
-file, test structure) stay under `ts_blocks`.
+its assets and data, advancements included, live under `assets/ts` and `data/ts`. The mod's own things
+(creative tab and its language entry, test structure) stay under `ts_blocks`.
 
 ### No interaction with vanilla redstone dust
 
@@ -261,7 +266,7 @@ ship in a normal game. Each test builds its setup inside an empty 8×4×8 struct
 | --- | --- |
 | `SwitchBlockTests` | Other redstone ignored; button toggles; lever holds; one active per cluster; output on all faces but the front; lever priority by x, then z, then y; removal hands over to the next lever block. |
 | `WireTests` | Full strength along a line and dark when removed; a closed loop turns off; no T junctions; right-click straight/turning modes; wire beats a switch block for a link; stepping up a block; driving a lamp from a switch. |
-| `RecipeTests` | Both recipes load, craft the right item and count, and are in the TS recipe book tab. The wire recipe only works with redstone above copper. |
+| `RecipeTests` | Both recipes load, craft the right item and count, and are in the TS recipe book tab. The wire recipe only works with redstone above copper. The two advancements have the right parents, are shown, and unlock the right recipes. |
 
 Key tests have been checked against deliberately broken code, to make sure they fail when they
 should: the two-link limit, the button behaviour, and wire-over-block priority.
