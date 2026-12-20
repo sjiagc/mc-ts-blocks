@@ -21,6 +21,10 @@ sourceSets.main.resources {
 }
 
 repositories {
+    // ts-common publishes itself here (`./gradlew publish` in ../mc-ts-common).
+    maven {
+        url = file('../mvn-repo')
+    }
 }
 
 base {
@@ -76,6 +80,8 @@ configurations {
 }
 
 dependencies {
+    // ts-common, the shared TS library mod.
+    implementation "ts.mc.common:ts-common:${ts_common_version}"
 }
 
 // Fills the ${...} placeholders in src/main/templates (the mods.toml) from gradle.properties.
@@ -88,6 +94,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_name               : mod_name,
             mod_license            : mod_license,
             mod_version            : mod_version,
+            ts_common_version      : ts_common_version,
     ]
     inputs.properties replaceProperties
     expand replaceProperties

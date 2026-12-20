@@ -5,6 +5,8 @@ anyone changing the code. For what the mod does from a player's point of view, s
 [README](../README.md).
 
 - **Platform:** Minecraft 26.3, NeoForge 26.3.0.100, Java 25, built with ModDevGradle.
+- **Dependencies:** ts-common (`ts_common`), the shared TS library mod. It is a required dependency in
+  `neoforge.mods.toml` and comes from the shared Maven folder `../mvn-repo`.
 - **Mod id:** `ts_blocks`. All game content is registered in the `ts` namespace instead
   (`ts:switch_block`, `ts:wire`), as requested. The two are kept apart on purpose; see
   [Namespaces](#namespaces).

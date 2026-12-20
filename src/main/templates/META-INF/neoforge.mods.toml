@@ -22,3 +22,10 @@ A Minecraft mod adding TS blocks.
     versionRange="${minecraft_version_range}"
     ordering="NONE"
     side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="ts_common"
+    type="required"
+    versionRange="[${ts_common_version},)"
+    ordering="AFTER"
+    side="BOTH"

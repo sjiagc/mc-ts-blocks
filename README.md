@@ -55,6 +55,10 @@ are also in the Redstone Blocks tab and the mod's own "TS Blocks" tab.
 
 You need Java 25. Gradle is fetched by the wrapper.
 
+The mod depends on ts-common (`ts_common`, version 1.0.0-26.3 or later). The build takes it from the shared
+Maven folder `../mvn-repo`, so publish ts-common there first: run `./gradlew publish` in `../mc-ts-common`.
+The version used is `ts_common_version` in `gradle.properties`.
+
 | Command | What it does |
 | --- | --- |
 | `./gradlew build` | Builds the mod jar into `build/libs/`. |
