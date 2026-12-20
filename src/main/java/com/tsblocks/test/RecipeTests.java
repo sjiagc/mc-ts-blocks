@@ -48,7 +48,7 @@ public final class RecipeTests {
         Holder<TestEnvironmentDefinition<?>> env = event.registerEnvironment(
                 Identifier.fromNamespaceAndPath(TsBlocks.MODID, "recipes"), new TestEnvironmentDefinition.AllOf(List.of()));
         for (var fn : TESTS) {
-            event.registerTest(fn.getId(), new FunctionGameTestInstance(fn.getKey(), new TestData<>(env, STRUCTURE, 20, 0, true)));
+            event.registerTest(fn.getId(), new FunctionGameTestInstance(fn.key(), new TestData<>(env, STRUCTURE, 20, 0, true)));
         }
     }
 

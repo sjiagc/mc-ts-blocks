@@ -59,7 +59,7 @@ public final class SwitchBlockTests {
         Holder<TestEnvironmentDefinition<?>> env = event.registerEnvironment(
                 Identifier.fromNamespaceAndPath(TsBlocks.MODID, "default"), new TestEnvironmentDefinition.AllOf(List.of()));
         for (var fn : TESTS) {
-            event.registerTest(fn.getId(), new FunctionGameTestInstance(fn.getKey(), new TestData<>(env, STRUCTURE, 200, 0, true)));
+            event.registerTest(fn.getId(), new FunctionGameTestInstance(fn.key(), new TestData<>(env, STRUCTURE, 200, 0, true)));
         }
     }
 
