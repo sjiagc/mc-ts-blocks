@@ -38,7 +38,7 @@ or + junctions.
 
 ## Crafting
 
-- **Wire:** 1 redstone dust + 1 copper ingot, in any arrangement, makes 4 wires.
+- **Wire:** 1 redstone dust directly above 1 copper ingot makes 4 wires.
 - **Switch block:** copper ingots in the corners, redstone dust on the edges, a gold ingot in the
   centre:
 
@@ -48,7 +48,8 @@ or + junctions.
   C R C
   ```
 
-Both recipes show up in the recipe book once you hold a copper ingot. In creative mode, both items
+Both recipes show up in the recipe book's TS tab (from ts-common) once you hold a copper ingot. They
+use the recipe type `ts:crafting_shaped`. In creative mode, both items
 are also in the Redstone Blocks tab and the mod's own "TS Blocks" tab.
 
 ## Building and running

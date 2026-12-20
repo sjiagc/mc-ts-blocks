@@ -30,7 +30,13 @@ On a server, install both jars on the server and on every player's game.
 
 ### Crafting
 
-**Wire:** 1 redstone dust and 1 copper ingot, anywhere in the crafting grid, make **4 wires**.
+**Wire:** 1 redstone dust directly above 1 copper ingot makes **4 wires**. The pair can go in any
+column of the grid, but the redstone must be on top.
+
+```
+R
+C
+```
 
 **Switch Block:** in a crafting table, place copper ingots (C), redstone dust (R) and a gold ingot
 (G) like this. It makes **1 switch block**.
@@ -41,7 +47,8 @@ R G R
 C R C
 ```
 
-Both recipes appear in your recipe book as soon as you pick up a copper ingot.
+Both recipes appear in your recipe book as soon as you pick up a copper ingot. They are in the book's
+**TS** tab (the gold "TS" icon), and in its search tab.
 
 ### Creative mode
 
@@ -206,7 +213,7 @@ Switch Blocks and Wire are made to work together:
 
 | | Switch Block | Wire |
 | --- | --- | --- |
-| **Recipe** | Copper corners, redstone edges, gold centre: 1 block | 1 redstone + 1 copper: 4 wires |
+| **Recipe** | Copper corners, redstone edges, gold centre: 1 block | 1 redstone above 1 copper: 4 wires |
 | **Controlled by** | Buttons (toggle) and levers (hold) mounted on it | Any redstone signal next to it |
 | **Signal out** | 15 from every side but the front | Same as its input, 0–15, no loss |
 | **Special rules** | One on per group; levers beat buttons; ties go to largest x, then z, then y | At most 2 connections; wires first; right-click for straight or turning mode |

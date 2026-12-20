@@ -7,6 +7,8 @@ anyone changing the code. For what the mod does from a player's point of view, s
 - **Platform:** Minecraft 26.3, NeoForge 26.3.0.100, Java 25, built with ModDevGradle.
 - **Dependencies:** ts-common (`ts_common`), the shared TS library mod. It is a required dependency in
   `neoforge.mods.toml` and comes from the shared Maven folder `../mvn-repo`.
+  Both recipes use its recipe type `ts:crafting_shaped`, so they show in the recipe book's TS tab.
+  ts-common has no shapeless TS type, so the wire recipe is shaped (redstone above copper).
 - **Mod id:** `ts_blocks`. All game content is registered in the `ts` namespace instead
   (`ts:switch_block`, `ts:wire`), as requested. The two are kept apart on purpose; see
   [Namespaces](#namespaces).
@@ -259,7 +261,7 @@ ship in a normal game. Each test builds its setup inside an empty 8×4×8 struct
 | --- | --- |
 | `SwitchBlockTests` | Other redstone ignored; button toggles; lever holds; one active per cluster; output on all faces but the front; lever priority by x, then z, then y; removal hands over to the next lever block. |
 | `WireTests` | Full strength along a line and dark when removed; a closed loop turns off; no T junctions; right-click straight/turning modes; wire beats a switch block for a link; stepping up a block; driving a lamp from a switch. |
-| `RecipeTests` | Both recipes load and craft the right item and count. |
+| `RecipeTests` | Both recipes load, craft the right item and count, and are in the TS recipe book tab. The wire recipe only works with redstone above copper. |
 
 Key tests have been checked against deliberately broken code, to make sure they fail when they
 should: the two-link limit, the button behaviour, and wire-over-block priority.

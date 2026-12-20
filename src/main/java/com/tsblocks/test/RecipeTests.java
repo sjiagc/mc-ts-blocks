@@ -1,5 +1,6 @@
 package com.tsblocks.test;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -17,14 +18,17 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.gametest.GameTestHooks;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import ts.mc.common.recipe.TsRecipes;
 
-/** In-game tests that the crafting recipes load and produce the right items. */
+/** In-game tests that the crafting recipes load, produce the right items and show in the recipe book's TS tab. */
 public final class RecipeTests {
     private static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, TsBlocks.MODID);
     private static final Identifier STRUCTURE = Identifier.fromNamespaceAndPath(TsBlocks.MODID, "empty_8x4x8");
@@ -52,23 +56,46 @@ public final class RecipeTests {
         }
     }
 
-    /** Crafts the grid (row by row, null for empty) and asserts the result. */
-    private static void assertCrafts(GameTestHelper helper, int width, int height, List<Item> grid, Item expected, int count) {
+    private static CraftingInput input(int width, int height, List<Item> grid) {
         List<ItemStack> stacks = grid.stream().map(item -> item == null ? ItemStack.EMPTY : new ItemStack(item)).toList();
-        CraftingInput input = CraftingInput.of(width, height, stacks);
-        ItemStack result = helper.getLevel().recipeAccess()
+        return CraftingInput.of(width, height, stacks);
+    }
+
+    /**
+     * Crafts the grid (row by row, null for empty) and asserts the result, and that the recipe shows in the
+     * recipe book's TS tab.
+     */
+    private static void assertCrafts(GameTestHelper helper, int width, int height, List<Item> grid, Item expected, int count) {
+        CraftingInput input = input(width, height, grid);
+        RecipeHolder<CraftingRecipe> recipe = helper.getLevel().recipeAccess()
                 .getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel())
-                .map(holder -> holder.value().assemble(input))
-                .orElse(ItemStack.EMPTY);
+                .orElse(null);
+        ItemStack result = recipe == null ? ItemStack.EMPTY : recipe.value().assemble(input);
         if (!result.is(expected) || result.getCount() != count) {
             helper.fail("Expected " + count + " x " + expected + " but crafted " + result);
         }
+        if (recipe.value().recipeBookCategory() != TsRecipes.TS_CATEGORY.get()) {
+            helper.fail("Recipe " + recipe.id() + " is not in the TS recipe book tab");
+        }
     }
 
-    /** Redstone dust and a copper ingot, in either order, make four wires. */
+    /** Asserts that the grid (row by row, null for empty) crafts nothing. */
+    private static void assertCraftsNothing(GameTestHelper helper, int width, int height, List<Item> grid) {
+        CraftingInput input = input(width, height, grid);
+        var recipe = helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel());
+        if (recipe.isPresent()) {
+            helper.fail("Expected no recipe for " + grid + " but found " + recipe.get().id());
+        }
+    }
+
+    /** Redstone dust directly above a copper ingot, anywhere in the grid, makes four wires. Other layouts make nothing. */
     private static void wire(GameTestHelper helper) {
-        assertCrafts(helper, 2, 1, java.util.Arrays.asList(Items.REDSTONE, Items.COPPER_INGOT), TsContent.WIRE_ITEM.get(), 4);
-        assertCrafts(helper, 1, 2, java.util.Arrays.asList(Items.COPPER_INGOT, Items.REDSTONE), TsContent.WIRE_ITEM.get(), 4);
+        Item c = Items.COPPER_INGOT;
+        Item r = Items.REDSTONE;
+        assertCrafts(helper, 1, 2, List.of(r, c), TsContent.WIRE_ITEM.get(), 4);
+        assertCrafts(helper, 3, 3, Arrays.asList(null, null, null, null, null, r, null, null, c), TsContent.WIRE_ITEM.get(), 4);
+        assertCraftsNothing(helper, 1, 2, List.of(c, r));
+        assertCraftsNothing(helper, 2, 1, List.of(r, c));
         helper.succeed();
     }
 

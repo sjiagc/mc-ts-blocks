@@ -1,9 +1,13 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "ts:crafting_shaped",
   "category": "redstone",
-  "ingredients": [
-    "minecraft:redstone",
-    "minecraft:copper_ingot"
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    "R",
+    "C"
   ],
   "result": {
     "count": 4,
