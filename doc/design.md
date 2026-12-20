@@ -5,7 +5,7 @@ anyone changing the code. For what the mod does from a player's point of view, s
 [README](../README.md).
 
 - **Platform:** Minecraft 26.3, NeoForge 26.3.0.100, Java 25, built with ModDevGradle.
-- **Mod id:** `tsblocks`. All game content is registered in the `ts` namespace instead
+- **Mod id:** `ts_blocks`. All game content is registered in the `ts` namespace instead
   (`ts:switch_block`, `ts:wire`), as requested. The two are kept apart on purpose; see
   [Namespaces](#namespaces).
 
@@ -25,7 +25,7 @@ neighbour updates). Neither has a block entity: all state lives in block state p
 
 | File | Responsibility |
 | --- | --- |
-| `TsBlocks.java` | Mod entry point. Registers content, the "TS Blocks" creative tab (`tsblocks:main`), Redstone Blocks tab entries, and the game tests. |
+| `TsBlocks.java` | Mod entry point. Registers content, the "TS Blocks" creative tab (`ts_blocks:main`), Redstone Blocks tab entries, and the game tests. |
 | `TsContent.java` | Registers the `ts` blocks and their items, with block properties. |
 | `TsBlocksClient.java` | Client only: the wire's colour by power (a `BlockTintSource`). |
 | `block/SwitchBlock.java` | Switch block logic: inputs, clusters, output. |
@@ -211,10 +211,10 @@ true.
 
 ### Namespaces
 
-Content uses the `ts` namespace while the mod id stays `tsblocks`. This was chosen over renaming the
+Content uses the `ts` namespace while the mod id stays `ts_blocks`. This was chosen over renaming the
 mod id to `ts`. Content registers through `DeferredRegister`s created with `"ts"` in `TsContent`, and
 its assets and data live under `assets/ts` and `data/ts`. The mod's own things (creative tab, language
-file, test structure) stay under `tsblocks`.
+file, test structure) stay under `ts_blocks`.
 
 ### No interaction with vanilla redstone dust
 

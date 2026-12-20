@@ -18,13 +18,13 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 @Mod(TsBlocks.MODID)
 public class TsBlocks {
     /** Must match the mod id in META-INF/neoforge.mods.toml. */
-    public static final String MODID = "tsblocks";
+    public static final String MODID = "ts_blocks";
 
     private static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
     /** The mod's own creative tab, placed after the combat tab. */
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = CREATIVE_MODE_TABS.register("main", () -> CreativeModeTab.builder()
-            .title(Component.translatable("itemGroup.tsblocks"))
+            .title(Component.translatable("itemGroup.ts_blocks"))
             .withTabsBefore(CreativeModeTabs.COMBAT)
             .icon(() -> TsContent.SWITCH_BLOCK_ITEM.get().getDefaultInstance())
             .displayItems((parameters, output) -> {

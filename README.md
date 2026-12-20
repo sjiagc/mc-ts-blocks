@@ -1,7 +1,7 @@
 # TS Blocks
 
 A NeoForge mod for Minecraft 26.3 (NeoForge 26.3.0.100) that adds two redstone blocks. Both are
-registered in the `ts` namespace; the mod id is `tsblocks`.
+registered in the `ts` namespace; the mod id is `ts_blocks`.
 
 How to play with it: the [user manual](doc/user-manual.md). How it works inside: the
 [design doc](doc/design.md).

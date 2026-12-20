@@ -12,7 +12,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Content registered under the "ts" namespace (e.g. ts:switch_block), separate from the mod id "tsblocks". */
+/** Content registered under the "ts" namespace (e.g. ts:switch_block), separate from the mod id "ts_blocks". */
 public final class TsContent {
     public static final String NAMESPACE = "ts";
 
