@@ -44,9 +44,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * T or + junctions.
  *
  * <ul>
- *   <li>Modes, toggled by right-click: in straight mode (the default) the two links must be on
- *       opposite sides; in turning mode they must form a corner. A straight wire with one link also
- *       extends through to the opposite side, like a redstone dust line, and powers that way too.</li>
+ *   <li>Modes, toggled by right-click: in straight mode (the default) the wire is a line along its
+ *       {@link #AXIS}, which is set from the placing player's facing and never changes by itself. It
+ *       links only along that axis, and always points (and powers) both ways along it. In turning mode
+ *       its two links must form a corner, chosen automatically; the axis is kept for when it is
+ *       straightened again.</li>
  *   <li>Links: the side properties hold the wire's real links (at most two). Of the link sets the mode
  *       allows, the wire picks the best by, in order: existing wire links kept, wire links, links to
  *       wires already pointing back, existing links to other blocks kept, links in total, and then
@@ -69,6 +71,8 @@ public class WireBlock extends Block {
     public static final IntegerProperty POWER = BlockStateProperties.POWER;
     /** False: straight mode, links on opposite sides. True: turning mode, links form a corner. */
     public static final BooleanProperty TURNING = BooleanProperty.create("turning");
+    /** The straight wire's direction: X (east-west) or Z (north-south), from the placing player's facing. */
+    public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
     public static final int MAX_LINKS = 2;
     /** Upper bound on wires walked per network update, to keep huge networks cheap. */
     private static final int MAX_NETWORK_SIZE = 4096;
@@ -88,38 +92,29 @@ public class WireBlock extends Block {
                 .setValue(SOUTH, RedstoneSide.NONE)
                 .setValue(WEST, RedstoneSide.NONE)
                 .setValue(POWER, 0)
-                .setValue(TURNING, false));
+                .setValue(TURNING, false)
+                .setValue(AXIS, Direction.Axis.Z));
         this.shapes = this.getShapeForEachState(WireBlock::makeShape, POWER);
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(NORTH, EAST, SOUTH, WEST, POWER, TURNING);
+        builder.add(NORTH, EAST, SOUTH, WEST, POWER, TURNING, AXIS);
     }
 
     public static EnumProperty<RedstoneSide> side(Direction direction) {
         return SIDES.get(direction);
     }
 
-    private static int linkCount(BlockState state) {
-        int count = 0;
-        for (Direction direction : Direction.Plane.HORIZONTAL) {
-            if (state.getValue(side(direction)).isConnected()) {
-                count++;
-            }
-        }
-        return count;
-    }
-
     /**
-     * Whether the wire points towards {@code direction}: it is linked that way, or it is in straight
-     * mode with exactly one link and {@code direction} is opposite it.
+     * Whether the wire points towards {@code direction}: in straight mode, whether {@code direction} is
+     * along its axis (linked or not); in turning mode, whether it is linked that way.
      */
     public static boolean pointsTo(BlockState state, Direction direction) {
-        if (state.getValue(side(direction)).isConnected()) {
-            return true;
+        if (!state.getValue(TURNING)) {
+            return direction.getAxis() == state.getValue(AXIS);
         }
-        return !state.getValue(TURNING) && linkCount(state) == 1 && state.getValue(side(direction.getOpposite())).isConnected();
+        return state.getValue(side(direction)).isConnected();
     }
 
     /** Bit for a horizontal direction in a link mask. */
@@ -127,8 +122,19 @@ public class WireBlock extends Block {
         return 1 << direction.get2DDataValue();
     }
 
-    /** Whether a set of links (as a mask) fits the mode: at most two, opposite when straight, a corner when turning. */
-    private static boolean fitsMode(int mask, boolean turning) {
+    /** The two sides along an axis, as a mask. */
+    private static int axisMask(Direction.Axis axis) {
+        return axis == Direction.Axis.X ? bit(Direction.EAST) | bit(Direction.WEST) : bit(Direction.NORTH) | bit(Direction.SOUTH);
+    }
+
+    /**
+     * Whether a set of links (as a mask) fits the wire's mode: when straight, only sides along its axis;
+     * when turning, at most two links, and two must form a corner.
+     */
+    private static boolean fitsMode(int mask, BlockState state) {
+        if (!state.getValue(TURNING)) {
+            return (mask & ~axisMask(state.getValue(AXIS))) == 0;
+        }
         int count = Integer.bitCount(mask);
         if (count < 2) {
             return true;
@@ -136,8 +142,7 @@ public class WireBlock extends Block {
         if (count > MAX_LINKS) {
             return false;
         }
-        boolean opposite = mask == (bit(Direction.NORTH) | bit(Direction.SOUTH)) || mask == (bit(Direction.EAST) | bit(Direction.WEST));
-        return turning != opposite;
+        return mask != axisMask(Direction.Axis.X) && mask != axisMask(Direction.Axis.Z);
     }
 
     // ---------------------------------------------------------------- shape and survival
@@ -241,7 +246,7 @@ public class WireBlock extends Block {
         }
         BlockState other = level.getBlockState(candidate.wirePos());
         int withUs = this.mutualWireLinks(level, candidate.wirePos(), other) | bit(towardsUs);
-        return fitsMode(withUs, other.getValue(TURNING));
+        return fitsMode(withUs, other);
     }
 
     private BlockState computeLinks(BlockGetter level, BlockPos pos, BlockState state) {
@@ -253,11 +258,10 @@ public class WireBlock extends Block {
             }
         }
 
-        boolean turning = state.getValue(TURNING);
         int bestMask = 0;
         long bestScore = -1;
         for (int mask = 0; mask < 16; mask++) {
-            if (!fitsMode(mask, turning)) {
+            if (!fitsMode(mask, state)) {
                 continue;
             }
             long score = this.score(level, state, candidates, mask);
@@ -388,7 +392,7 @@ public class WireBlock extends Block {
 
     // ---------------------------------------------------------------- updates
 
-    /** Right-click switches between straight and turning mode, then relinks. */
+    /** Right-click switches between straight and turning mode, then relinks. The axis stays as placed. */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!player.getAbilities().mayBuild) {
@@ -405,7 +409,9 @@ public class WireBlock extends Block {
 
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
-        return this.computeLinks(context.getLevel(), context.getClickedPos(), this.defaultBlockState());
+        // A straight wire runs the way the player faces, whatever is around it.
+        BlockState state = this.defaultBlockState().setValue(AXIS, context.getHorizontalDirection().getAxis());
+        return this.computeLinks(context.getLevel(), context.getClickedPos(), state);
     }
 
     @Override
@@ -509,6 +515,9 @@ public class WireBlock extends Block {
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
         BlockState result = state;
+        if (rotation == Rotation.CLOCKWISE_90 || rotation == Rotation.COUNTERCLOCKWISE_90) {
+            result = result.setValue(AXIS, state.getValue(AXIS) == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X);
+        }
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             result = result.setValue(side(rotation.rotate(direction)), state.getValue(side(direction)));
         }

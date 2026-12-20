@@ -115,11 +115,12 @@ pointing from the receiving block to the emitter, so the front neighbour queries
 | `north`, `east`, `south`, `west` | `none`, `side`, `up` | The wire's real links (at most two). `up` means it climbs the side of the next block to a wire on top. |
 | `power` | 0–15 | Signal strength, shared by the whole network. |
 | `turning` | bool | Mode. `false` is straight (default), `true` is turning. Toggled by right-click. |
+| `axis` | `x`, `z` | The straight wire's direction. Set once, from the placing player's horizontal facing (`getStateForPlacement`); default `z`. Kept, unused, in turning mode. Rotating a structure 90° swaps it. |
 
-Unlike vanilla dust, the side properties store only real links, never the visual extension of a
-single link. Each wire therefore knows exactly how many links it has, which the two-link limit needs.
-Where the wire *points* is derived (`pointsTo`): its links, plus, in straight mode with exactly one
-link, the opposite side.
+Unlike vanilla dust, the side properties store only real links, never the visual line of a straight
+wire. Each wire therefore knows exactly how many links it has, which the two-link limit needs. Where
+the wire *points* is derived (`pointsTo`): in straight mode, both sides along its axis, linked or
+not; in turning mode, its links.
 
 Block properties: no collision, breaks instantly, pops off when pushed by a piston, and needs a sturdy
 top face (or a hopper) beneath it, like dust.
@@ -141,7 +142,8 @@ Steps 3 and 4 copy vanilla dust's rules for stepping up and down.
 
 `computeLinks` tries every set of directions the mode allows:
 
-- **Straight:** no links, any single link, north–south, or east–west.
+- **Straight:** any links on the two sides along its `axis`, and nothing else. A straight wire never
+  links sideways, so its neighbours cannot change its direction.
 - **Turning:** no links, any single link, or any corner (north–east, east–south, south–west,
   west–north).
 
@@ -149,7 +151,11 @@ A direction is only usable if its candidate *accepts* the link (`accepts`):
 
 - other blocks always do;
 - a wire does if it already links back, or if adding this link to its existing wire-to-wire links
-  still fits its own mode. It may drop links to other blocks for a wire, but never another wire link.
+  still fits its own mode (for a straight wire, if the link is along its axis). It may drop links to
+  other blocks for a wire, but never another wire link.
+
+In straight mode the two allowed sides never conflict, so the ranking below only matters for turning
+wires (which corner to take) and for keeping links stable.
 
 The usable sets are ranked by these criteria, most important first (`score`):
 
@@ -169,9 +175,13 @@ a wire only offers a link the other side has room for in its mode.
 ### 4.4 Modes and right-click
 
 Right-click (`useWithoutItem`, needs build permission) flips `turning`, then relinks straight away
-with the same ranking. Because existing wire links rank first, straightening a corner keeps one of its
-two links, chosen by north, east, south, west order, and drops the other. The dropped neighbour notices
-on its next update.
+with the same ranking. `axis` does not change, so straightening a corner returns the wire to the
+direction it was placed in: it keeps the link along its axis and drops the other. The dropped
+neighbour notices on its next update.
+
+The axis comes from the player's facing rather than from the neighbours, so a straight wire's
+direction is fixed when it is placed and nothing around it can turn it. Turning wires still pick their
+corner automatically.
 
 ### 4.5 Power: networks without loss
 
@@ -202,7 +212,8 @@ recompute the remaining network or networks.
 ### 4.6 Output
 
 - **Block below:** always powered by the wire's power.
-- **Sides:** a side gets power only if the wire points that way (`pointsTo`).
+- **Sides:** a side gets power only if the wire points that way (`pointsTo`). A straight wire powers
+  both ends of its axis, even with no link there, so it can drive a lamp or piston straight ahead.
 - **Block above:** never powered.
 - **Strong power:** `getDirectSignal` matches `getSignal`, like dust, so a block the wire points into
   is powered and passes it on to components next to it.
@@ -215,8 +226,8 @@ The model is a multipart blockstate made of a thin 2×1-pixel cable:
 
 - **Centre:** `wire_center`, or a larger 4×4 knot (`wire_center_turn`) in turning mode, so the two
   modes can be told apart even with no links.
-- **Sides:** a `wire_side` segment per pointed-to side, rotated by direction. A straight wire with one
-  link also draws the opposite segment.
+- **Sides:** a `wire_side` segment, rotated by direction. A straight wire always draws the two
+  segments along its `axis`; a turning wire draws one per link.
 - **Climbs:** `wire_up` on `up` sides.
 
 Faces use `tintindex 0`. `TsBlocksClient` registers a `BlockTintSource` that maps `power` to vanilla's
@@ -272,7 +283,7 @@ ship in a normal game. Each test builds its setup inside an empty 8×4×8 struct
 | Class | Covers |
 | --- | --- |
 | `SwitchBlockTests` | Other redstone ignored; button toggles; lever holds; one active per cluster; output on all faces but the front; lever priority by x, then z, then y; removal hands over to the next lever block. |
-| `WireTests` | Full strength along a line and dark when removed; a closed loop turns off; no T junctions; right-click straight/turning modes; wire beats a switch block for a link; stepping up a block; driving a lamp from a switch. |
+| `WireTests` | Full strength along a line and dark when removed; a closed loop turns off; no T junctions; right-click straight/turning modes, returning to the placed axis; wire beats a switch block for a turning wire's link; stepping up a block; driving a lamp from a switch; placement follows the player's facing; a straight wire links nothing beside it and powers the block at its open end. |
 | `RecipeTests` | Both recipes load, craft the right item and count, and are in the TS recipe book tab. The wire recipe only works with redstone above copper. The two advancements have the right parents, are shown, and unlock the right recipes. |
 
 Key tests have been checked against deliberately broken code, to make sure they fail when they

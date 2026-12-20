@@ -20,14 +20,12 @@
       "when": {
         "OR": [
           {
-            "north": "side|up"
+            "turning": "false",
+            "axis": "z"
           },
           {
-            "turning": "false",
-            "south": "side|up",
-            "north": "none",
-            "east": "none",
-            "west": "none"
+            "turning": "true",
+            "north": "side|up"
           }
         ]
       },
@@ -47,14 +45,12 @@
       "when": {
         "OR": [
           {
-            "east": "side|up"
+            "turning": "false",
+            "axis": "x"
           },
           {
-            "turning": "false",
-            "west": "side|up",
-            "east": "none",
-            "north": "none",
-            "south": "none"
+            "turning": "true",
+            "east": "side|up"
           }
         ]
       },
@@ -76,14 +72,12 @@
       "when": {
         "OR": [
           {
-            "south": "side|up"
+            "turning": "false",
+            "axis": "z"
           },
           {
-            "turning": "false",
-            "north": "side|up",
-            "south": "none",
-            "east": "none",
-            "west": "none"
+            "turning": "true",
+            "south": "side|up"
           }
         ]
       },
@@ -105,14 +99,12 @@
       "when": {
         "OR": [
           {
-            "west": "side|up"
+            "turning": "false",
+            "axis": "x"
           },
           {
-            "turning": "false",
-            "east": "side|up",
-            "west": "none",
-            "north": "none",
-            "south": "none"
+            "turning": "true",
+            "west": "side|up"
           }
         ]
       },

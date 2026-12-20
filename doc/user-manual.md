@@ -138,6 +138,10 @@ off and bright red when powered.
 Place it on top of a solid block, like redstone dust. It breaks instantly, drops itself, and pops off
 if its supporting block is removed or a piston pushes it.
 
+**A new wire runs the way you are facing.** Face north or south to lay a north–south wire, east or
+west for an east–west one. The wire keeps that direction: nothing placed next to it later turns it.
+To lay a line, face along it while you place each wire.
+
 ### 4.2 How it connects
 
 Each wire connects to **at most two** neighbours, so Wire forms lines and corners, but never T or +
@@ -148,9 +152,12 @@ Wire connects to:
 - other Wire next to it, or one block up or down (it climbs the side of a block, like dust);
 - redstone components such as Switch Blocks, levers, repeaters and redstone blocks.
 
-**Other wires come first.** If a wire is connected to, say, a switch block and you place another wire
-beside it where it can't keep both, it drops the switch and connects to the new wire. A wire never
-drops a connection to another wire because something new was placed.
+A **straight** wire only connects at its two ends, the way it runs. Wires and components beside it
+stay separate, even a wire pointing right at it.
+
+**Other wires come first.** If a turning wire is connected to, say, a switch block and you place
+another wire beside it where it can't keep both, it drops the switch and connects to the new wire. A
+wire never drops a connection to another wire because something new was placed.
 
 Wire does **not** connect to vanilla **redstone dust**. To pass a signal between them, put a repeater
 or a solid block in between.
@@ -161,21 +168,22 @@ Every wire has a mode:
 
 | Mode | Connections allowed | How to spot it |
 | --- | --- | --- |
-| **Straight** (default) | Two opposite sides: north–south or east–west. | Small knot in the middle. |
-| **Turning** | A corner: two sides next to each other, such as north and east. | Bigger knot in the middle. |
+| **Straight** (default) | Its two ends, along the direction you placed it: north–south or east–west. | Small knot in the middle, and a line along its direction. |
+| **Turning** | A corner: two sides next to each other, such as north and east. Picked automatically from its neighbours. | Bigger knot in the middle. |
 
 **Right-click a wire** to switch its mode. It reconnects straight away.
 
 - Right-clicking with Wire in your hand also switches the mode. To place a new wire instead, **sneak**
   (hold Shift) while clicking.
-- When you straighten a corner, the wire keeps one of its two connections and drops the other.
+- When you straighten a corner, the wire goes back to the direction you placed it in. It keeps the
+  connection on that line and drops the other.
 
 **Example: an L-shaped run.** Lay a straight line, then a second line going off at a right angle from
 its end. The wire where they meet is straight, so it won't join them. Right-click it to make it a
 turning wire, and the two lines connect.
 
-A straight wire with only one connection also points through to the far side, like the end of a dust
-line, and powers whatever is there. A turning wire with one connection doesn't.
+A straight wire always points both ways along its direction, connected or not, and powers whatever is
+at its ends. A turning wire only points where it's connected.
 
 ### 4.4 Its signal
 
@@ -208,8 +216,9 @@ Switch Blocks and Wire are made to work together:
 | A button on the switch does nothing. | A lever is on somewhere in the same group, and levers beat buttons. Turn all levers in the group off. |
 | A switch turned off when I used another one. | They touch, so they're in the same group. Leave a gap, or a non-switch block, between switches that should be independent. |
 | Nothing is powered in front of the switch. | The front never outputs. Use one of the other five sides. |
-| A wire won't connect to its neighbour. | Either one of them already has two connections, or the connection doesn't fit its mode. For a corner, right-click the wire to make it turning. |
-| A wire dropped its connection to a block. | Another wire was placed where both couldn't fit, and wires come first. |
+| A wire won't connect to its neighbour. | A straight wire only connects at its two ends, along the way it was placed. Either the neighbour is beside it, one of them already has two connections, or it doesn't fit the neighbour's mode. For a corner, right-click the wire to make it turning. |
+| A wire runs the wrong way. | It runs the way you faced when you placed it. Break it and place it again facing along the line. |
+| A turning wire dropped its connection to a block. | Another wire was placed where both couldn't fit, and wires come first. |
 | A wire won't connect to redstone dust. | That's intended. Use a repeater or a solid block between them. |
 | Right-clicking a wire changes its mode instead of placing one. | Sneak while clicking to place a wire. |
 | A wire stays on after I removed the power. | This can happen only if the signal loops from Wire through a block into redstone dust and back through a block into the Wire. Break the loop. |
@@ -221,5 +230,5 @@ Switch Blocks and Wire are made to work together:
 | **Recipe** | Copper corners, redstone edges, gold centre: 1 block | 1 redstone above 1 copper: 4 wires |
 | **Controlled by** | Buttons (toggle) and levers (hold) mounted on it | Any redstone signal next to it |
 | **Signal out** | 15 from every side but the front | Same as its input, 0–15, no loss |
-| **Special rules** | One on per group; levers beat buttons; ties go to largest x, then z, then y | At most 2 connections; wires first; right-click for straight or turning mode |
+| **Special rules** | One on per group; levers beat buttons; ties go to largest x, then z, then y | Straight wire runs the way you face when placing it; at most 2 connections; wires first; right-click for straight or turning mode |
 | **Doesn't work with** | Redstone from anything else | Vanilla redstone dust |

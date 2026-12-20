@@ -17,11 +17,19 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.RedstoneSide;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.gametest.GameTestHooks;
@@ -40,7 +48,9 @@ public final class WireTests {
             FUNCTIONS.register("wire_right_click_turns", () -> WireTests::rightClickTurns),
             FUNCTIONS.register("wire_prefers_wire", () -> WireTests::prefersWire),
             FUNCTIONS.register("wire_steps_up", () -> WireTests::stepsUp),
-            FUNCTIONS.register("wire_powers_lamp_and_switch_drives_it", () -> WireTests::powersLampAndSwitchDrivesIt));
+            FUNCTIONS.register("wire_powers_lamp_and_switch_drives_it", () -> WireTests::powersLampAndSwitchDrivesIt),
+            FUNCTIONS.register("wire_follows_player_facing", () -> WireTests::followsPlayerFacing),
+            FUNCTIONS.register("wire_keeps_its_direction", () -> WireTests::keepsItsDirection));
 
     private WireTests() {
     }
@@ -71,8 +81,24 @@ public final class WireTests {
         }
     }
 
-    private static void wire(GameTestHelper helper, BlockPos pos) {
-        helper.setBlock(pos, TsContent.WIRE.get());
+    /** A straight wire running along {@code axis}. */
+    private static void wire(GameTestHelper helper, BlockPos pos, Direction.Axis axis) {
+        helper.setBlock(pos, TsContent.WIRE.get().defaultBlockState().setValue(WireBlock.AXIS, axis));
+    }
+
+    private static void turningWire(GameTestHelper helper, BlockPos pos) {
+        helper.setBlock(pos, TsContent.WIRE.get().defaultBlockState().setValue(WireBlock.TURNING, true));
+    }
+
+    /** Places a wire on top of {@code floorPos} as a player facing {@code facing} would, with the wire item. */
+    private static void placeAsPlayer(GameTestHelper helper, BlockPos floorPos, Direction facing) {
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        player.setYRot(facing.toYRot());
+        ItemStack stack = new ItemStack(TsContent.WIRE_ITEM.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        BlockPos absolute = helper.absolutePos(floorPos);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absolute).add(0, 0.5, 0), Direction.UP, absolute, false);
+        ((BlockItem) TsContent.WIRE_ITEM.get()).place(new BlockPlaceContext(helper.getLevel(), player, InteractionHand.MAIN_HAND, stack, hit));
     }
 
     private static void assertPower(GameTestHelper helper, BlockPos pos, int power) {
@@ -92,9 +118,9 @@ public final class WireTests {
         BlockPos w1 = new BlockPos(2, 1, 2);
         BlockPos w2 = new BlockPos(3, 1, 2);
         BlockPos w3 = new BlockPos(4, 1, 2);
-        wire(helper, w1);
-        wire(helper, w2);
-        wire(helper, w3);
+        wire(helper, w1, Direction.Axis.X);
+        wire(helper, w2, Direction.Axis.X);
+        wire(helper, w3, Direction.Axis.X);
         helper.startSequence()
                 .thenExecute(() -> helper.setBlock(source, Blocks.REDSTONE_BLOCK))
                 .thenExecuteAfter(1, () -> {
@@ -111,18 +137,21 @@ public final class WireTests {
                 .thenSucceed();
     }
 
-    /** A wire placed beside the middle of a line cannot link to it: no T junction, and it stays unpowered. */
+    /**
+     * A wire placed beside the middle of a line, pointing at it, cannot link to it: no T junction, and it
+     * stays unpowered.
+     */
     private static void noTJunction(GameTestHelper helper) {
         floor(helper);
         BlockPos west = new BlockPos(2, 1, 2);
         BlockPos middle = new BlockPos(3, 1, 2);
         BlockPos east = new BlockPos(4, 1, 2);
         BlockPos branch = middle.south();
-        wire(helper, west);
-        wire(helper, middle);
-        wire(helper, east);
+        wire(helper, west, Direction.Axis.X);
+        wire(helper, middle, Direction.Axis.X);
+        wire(helper, east, Direction.Axis.X);
         helper.startSequence()
-                .thenExecute(() -> wire(helper, branch))
+                .thenExecute(() -> wire(helper, branch, Direction.Axis.Z))
                 .thenExecute(() -> helper.setBlock(west.west(), Blocks.REDSTONE_BLOCK))
                 .thenExecuteAfter(1, () -> {
                     assertSide(helper, middle, Direction.WEST, RedstoneSide.SIDE);
@@ -136,18 +165,18 @@ public final class WireTests {
     }
 
     /**
-     * Three wires in an L: the bend is straight by default and will not turn the corner; right-clicking
-     * it switches to turning mode and it links both ways; right-clicking again straightens it, keeping
-     * one of its two links by N, E, S, W order (south, to {@code c}) and dropping the other.
+     * Three wires in an L: the bend is straight (east-west) by default and will not turn the corner;
+     * right-clicking it switches to turning mode and it links both ways; right-clicking again
+     * straightens it back along its own axis, keeping the west link and dropping the south one.
      */
     private static void rightClickTurns(GameTestHelper helper) {
         floor(helper);
         BlockPos a = new BlockPos(2, 1, 2);
         BlockPos bend = new BlockPos(3, 1, 2);
         BlockPos c = new BlockPos(3, 1, 3);
-        wire(helper, a);
-        wire(helper, bend);
-        wire(helper, c);
+        wire(helper, a, Direction.Axis.X);
+        wire(helper, bend, Direction.Axis.X);
+        wire(helper, c, Direction.Axis.Z);
         helper.setBlock(a.west(), Blocks.REDSTONE_BLOCK);
         helper.startSequence()
                 .thenExecuteAfter(1, () -> {
@@ -168,33 +197,41 @@ public final class WireTests {
                 .thenExecute(() -> helper.useBlock(bend))
                 .thenExecuteAfter(1, () -> {
                     helper.assertBlockProperty(bend, WireBlock.TURNING, false);
-                    assertSide(helper, bend, Direction.SOUTH, RedstoneSide.SIDE);
-                    assertSide(helper, bend, Direction.WEST, RedstoneSide.NONE);
-                    assertSide(helper, a, Direction.EAST, RedstoneSide.NONE);
-                    assertPower(helper, a, 15);
+                    helper.assertBlockProperty(bend, WireBlock.AXIS, Direction.Axis.X);
+                    assertSide(helper, bend, Direction.WEST, RedstoneSide.SIDE);
+                    assertSide(helper, bend, Direction.SOUTH, RedstoneSide.NONE);
+                    assertSide(helper, a, Direction.EAST, RedstoneSide.SIDE);
+                    assertSide(helper, c, Direction.NORTH, RedstoneSide.NONE);
+                    assertPower(helper, bend, 15);
                     assertPower(helper, c, 0);
                 })
                 .thenSucceed();
     }
 
     /**
-     * A wire linked to a switch block drops that link for a wire placed next to it (straight mode cannot
-     * do both), and keeps the wire link when the switch would fit again.
+     * A turning wire linked to a switch block (east) and a wire (north) drops the switch link for a
+     * second wire (west): a corner can hold only two links, and wires come first.
      */
     private static void prefersWire(GameTestHelper helper) {
         floor(helper);
         BlockPos w = new BlockPos(3, 1, 3);
         BlockPos sw = w.east();
-        BlockPos other = w.north();
+        BlockPos north = w.north();
+        BlockPos west = w.west();
         helper.setBlock(sw, TsContent.SWITCH_BLOCK.get().defaultBlockState().setValue(SwitchBlock.FACING, Direction.SOUTH));
-        wire(helper, w);
+        turningWire(helper, w);
+        wire(helper, north, Direction.Axis.Z);
         helper.startSequence()
-                .thenExecute(() -> assertSide(helper, w, Direction.EAST, RedstoneSide.SIDE))
-                .thenExecute(() -> wire(helper, other))
+                .thenExecuteAfter(1, () -> {
+                    assertSide(helper, w, Direction.EAST, RedstoneSide.SIDE);
+                    assertSide(helper, w, Direction.NORTH, RedstoneSide.SIDE);
+                })
+                .thenExecute(() -> wire(helper, west, Direction.Axis.X))
                 .thenExecuteAfter(1, () -> {
                     assertSide(helper, w, Direction.NORTH, RedstoneSide.SIDE);
+                    assertSide(helper, w, Direction.WEST, RedstoneSide.SIDE);
                     assertSide(helper, w, Direction.EAST, RedstoneSide.NONE);
-                    assertSide(helper, other, Direction.SOUTH, RedstoneSide.SIDE);
+                    assertSide(helper, west, Direction.EAST, RedstoneSide.SIDE);
                 })
                 .thenSucceed();
     }
@@ -206,8 +243,8 @@ public final class WireTests {
         BlockPos step = new BlockPos(3, 1, 2);
         BlockPos high = step.above();
         helper.setBlock(step, Blocks.STONE);
-        wire(helper, low);
-        wire(helper, high);
+        wire(helper, low, Direction.Axis.X);
+        wire(helper, high, Direction.Axis.X);
         helper.startSequence()
                 .thenExecute(() -> helper.setBlock(low.west(), Blocks.REDSTONE_BLOCK))
                 .thenExecuteAfter(1, () -> {
@@ -230,8 +267,8 @@ public final class WireTests {
         helper.setBlock(sw, TsContent.SWITCH_BLOCK.get().defaultBlockState().setValue(SwitchBlock.FACING, Direction.NORTH));
         helper.setBlock(lever, Blocks.LEVER.defaultBlockState().setValue(FaceAttachedHorizontalDirectionalBlock.FACE, AttachFace.FLOOR));
         helper.setBlock(lamp, Blocks.REDSTONE_LAMP);
-        wire(helper, w1);
-        wire(helper, w2);
+        wire(helper, w1, Direction.Axis.X);
+        wire(helper, w2, Direction.Axis.X);
         helper.startSequence()
                 .thenExecute(() -> helper.pullLever(lever))
                 .thenExecuteAfter(1, () -> {
@@ -254,7 +291,7 @@ public final class WireTests {
         floor(helper);
         BlockPos[] ring = {new BlockPos(2, 1, 2), new BlockPos(3, 1, 2), new BlockPos(3, 1, 3), new BlockPos(2, 1, 3)};
         for (BlockPos p : ring) {
-            helper.setBlock(p, TsContent.WIRE.get().defaultBlockState().setValue(WireBlock.TURNING, true));
+            turningWire(helper, p);
         }
         BlockPos source = ring[0].west();
         helper.startSequence()
@@ -271,6 +308,64 @@ public final class WireTests {
                     for (BlockPos p : ring) {
                         assertPower(helper, p, 0);
                     }
+                })
+                .thenSucceed();
+    }
+
+    /**
+     * A wire placed by a player runs the way the player faces, even beside a wire running the other way,
+     * which it does not link to.
+     */
+    private static void followsPlayerFacing(GameTestHelper helper) {
+        floor(helper);
+        BlockPos east = new BlockPos(3, 1, 3);
+        BlockPos south = new BlockPos(5, 1, 3);
+        BlockPos crossing = east.north();
+        wire(helper, crossing, Direction.Axis.Z);
+        helper.startSequence()
+                .thenExecute(() -> {
+                    placeAsPlayer(helper, east.below(), Direction.EAST);
+                    placeAsPlayer(helper, south.below(), Direction.SOUTH);
+                })
+                .thenExecuteAfter(1, () -> {
+                    helper.assertBlockProperty(east, WireBlock.AXIS, Direction.Axis.X);
+                    helper.assertBlockProperty(east, WireBlock.TURNING, false);
+                    helper.assertBlockProperty(south, WireBlock.AXIS, Direction.Axis.Z);
+                    assertSide(helper, east, Direction.NORTH, RedstoneSide.NONE);
+                    assertSide(helper, crossing, Direction.SOUTH, RedstoneSide.NONE);
+                })
+                .thenSucceed();
+    }
+
+    /**
+     * A straight east-west wire keeps its direction whatever is beside it: it links neither the switch
+     * block north of it nor the wire south of it, and with no link east it still powers the lamp at that
+     * end, but not the lamp beside it.
+     */
+    private static void keepsItsDirection(GameTestHelper helper) {
+        floor(helper);
+        BlockPos w = new BlockPos(3, 1, 3);
+        BlockPos source = w.west();
+        BlockPos endLamp = w.east();
+        BlockPos sw = w.north();
+        BlockPos sideWire = w.south();
+        BlockPos sideLamp = sideWire.south();
+        helper.setBlock(sw, TsContent.SWITCH_BLOCK.get().defaultBlockState().setValue(SwitchBlock.FACING, Direction.NORTH));
+        helper.setBlock(endLamp, Blocks.REDSTONE_LAMP);
+        helper.setBlock(sideLamp, Blocks.REDSTONE_LAMP);
+        wire(helper, w, Direction.Axis.X);
+        wire(helper, sideWire, Direction.Axis.Z);
+        helper.startSequence()
+                .thenExecute(() -> helper.setBlock(source, Blocks.REDSTONE_BLOCK))
+                .thenExecuteAfter(1, () -> {
+                    assertSide(helper, w, Direction.WEST, RedstoneSide.SIDE);
+                    assertSide(helper, w, Direction.NORTH, RedstoneSide.NONE);
+                    assertSide(helper, w, Direction.SOUTH, RedstoneSide.NONE);
+                    assertSide(helper, sideWire, Direction.NORTH, RedstoneSide.NONE);
+                    assertPower(helper, w, 15);
+                    assertPower(helper, sideWire, 0);
+                    helper.assertBlockProperty(endLamp, RedstoneLampBlock.LIT, true);
+                    helper.assertBlockProperty(sideLamp, RedstoneLampBlock.LIT, false);
                 })
                 .thenSucceed();
     }

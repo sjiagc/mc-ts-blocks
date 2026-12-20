@@ -26,15 +26,17 @@ A silver block that is either active or inactive.
 A redstone-like cable that links to at most two neighbours, so it makes lines and corners but never T
 or + junctions.
 
-- **Modes:** right-click toggles between straight mode (the default), where the two links must be on
-  opposite sides, and turning mode, where they must form a corner. Turning wires show a bigger knot.
+- **Modes:** right-click toggles between straight mode (the default) and turning mode. A straight wire
+  runs the way the player faced when placing it (north–south or east–west), links only at its two
+  ends, and never changes direction because of its neighbours. A turning wire's links form a corner,
+  picked automatically. Turning wires show a bigger knot.
 - **Links:** other wires take priority over other blocks, and existing wire-to-wire links are never
   dropped for a new neighbour. The wire steps up and down blocks like redstone dust. It links to
   redstone components such as switch blocks, but not to vanilla redstone dust.
 - **Signal:** no loss with distance. A connected run carries the strongest input any part of it
   receives, from 0 to 15, at any length, and goes dark as a whole when the input is removed.
-- **Output:** it powers the block below it and the blocks it points into. A straight wire with one
-  link also powers the block straight ahead of its open end.
+- **Output:** it powers the block below it and the blocks it points into. A straight wire points
+  both ways along its direction, linked or not.
 
 ## Crafting
 
