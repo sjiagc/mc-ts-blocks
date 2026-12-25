@@ -1,9 +1,9 @@
-package com.tsblocks;
+package ts.mc.blocks;
 
 import java.util.List;
 import java.util.Set;
 
-import com.tsblocks.block.WireBlock;
+import ts.mc.blocks.block.WireBlock;
 
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.world.level.block.RedstoneWireBlock;

@@ -1,11 +1,11 @@
-package com.tsblocks.test;
+package ts.mc.blocks.test;
 
 import java.util.List;
 import java.util.function.Consumer;
 
-import com.tsblocks.TsBlocks;
-import com.tsblocks.TsContent;
-import com.tsblocks.block.SwitchBlock;
+import ts.mc.blocks.TsBlocks;
+import ts.mc.blocks.TsContent;
+import ts.mc.blocks.block.SwitchBlock;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

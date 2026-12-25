@@ -81,7 +81,7 @@ The version used is `ts_common_version` in `gradle.properties`.
 
 ## Project layout
 
-- `src/main/java/com/tsblocks/`
+- `src/main/java/ts/mc/blocks/`
   - `TsBlocks.java`: mod entry point and creative tab.
   - `TsContent.java`: registers the `ts` blocks and items.
   - `TsBlocksClient.java`: client-only setup (the wire's colour by power).

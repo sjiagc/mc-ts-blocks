@@ -1,8 +1,8 @@
-package com.tsblocks;
+package ts.mc.blocks;
 
-import com.tsblocks.test.RecipeTests;
-import com.tsblocks.test.SwitchBlockTests;
-import com.tsblocks.test.WireTests;
+import ts.mc.blocks.test.RecipeTests;
+import ts.mc.blocks.test.SwitchBlockTests;
+import ts.mc.blocks.test.WireTests;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;

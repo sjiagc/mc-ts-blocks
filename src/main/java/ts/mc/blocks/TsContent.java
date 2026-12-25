@@ -1,7 +1,7 @@
-package com.tsblocks;
+package ts.mc.blocks;
 
-import com.tsblocks.block.SwitchBlock;
-import com.tsblocks.block.WireBlock;
+import ts.mc.blocks.block.SwitchBlock;
+import ts.mc.blocks.block.WireBlock;
 
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.SoundType;

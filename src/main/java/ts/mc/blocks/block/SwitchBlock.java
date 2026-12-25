@@ -1,4 +1,4 @@
-package com.tsblocks.block;
+package ts.mc.blocks.block;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
