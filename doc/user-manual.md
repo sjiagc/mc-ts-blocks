@@ -21,7 +21,7 @@ TS Blocks adds two redstone blocks to Minecraft:
 
 1. Install **NeoForge 26.3.0.100** or later for **Minecraft 26.3**.
 2. Put the TS Blocks jar file (`ts_blocks-1.0.0-26.3.jar`) and the ts-common jar file
-   (`ts-common-1.0.0-26.3.jar` or later) into your Minecraft `mods` folder. TS Blocks does not load without ts-common.
+   (`ts_common-1.0.0-26.3.jar` or later) into your Minecraft `mods` folder. TS Blocks does not load without ts-common.
 3. Start the game with the NeoForge profile. "TS Blocks" appears in the Mods list.
 
 On a server, install both jars on the server and on every player's game.
