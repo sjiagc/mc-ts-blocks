@@ -30,6 +30,6 @@ A Minecraft mod adding TS blocks.
 [[dependencies.${mod_id}]]
     modId="ts_common"
     type="required"
-    versionRange="[${ts_common_version},)"
+    versionRange="[${ts_mc_common_version},)"
     ordering="AFTER"
     side="BOTH"

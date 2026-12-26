@@ -69,7 +69,7 @@ The mod depends on ts-common (`ts_common`, version 1.0.0-26.3 or later). The bui
 Maven folder `../mvn-repo`, so publish ts-common there first: run `./gradlew publish` in `../mc-ts-common`.
 The folder is `mvn_repo` in `gradle.properties`. To use another one on your machine only, set `mvn_repo`
 in `local.properties` (not in git), which overrides any key in `gradle.properties`.
-The version used is `ts_common_version` in `gradle.properties`.
+The version used is `ts_mc_common_version` in `gradle.properties`.
 
 | Command | What it does |
 | --- | --- |

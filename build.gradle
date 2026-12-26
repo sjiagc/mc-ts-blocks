@@ -30,14 +30,15 @@ sourceSets.main.resources {
 }
 
 repositories {
-    // The shared TS Maven repo (mvn_repo); ts-common publishes itself there (`./gradlew publish` in ../mc-ts-common).
+    // The shared TS Maven repo (mvn_repo); ts-common publishes itself there (`./gradlew publish` in its project).
     maven {
         url = file(mvn_repo)
     }
 }
 
 base {
-    archivesName = mod_id
+    // The jar is ts-mc-blocks-<version>.jar, and the Maven artifact ts.mc.blocks:ts-mc-blocks:<version>.
+    archivesName = mod_artifact_id
 }
 
 // Minecraft 26.3 runs on Java 25.
@@ -90,7 +91,7 @@ configurations {
 
 dependencies {
     // ts_common, the shared TS library mod.
-    implementation "ts.mc.common:ts_common:${ts_common_version}"
+    implementation "ts.mc.common:ts-mc-common:${ts_mc_common_version}"
 }
 
 // Fills the ${...} placeholders in src/main/templates (the mods.toml) from gradle.properties.
@@ -103,7 +104,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_name               : mod_name,
             mod_license            : mod_license,
             mod_version            : mod_version,
-            ts_common_version      : ts_common_version,
+            ts_mc_common_version   : ts_mc_common_version,
     ]
     inputs.properties replaceProperties
     expand replaceProperties
@@ -119,6 +120,7 @@ neoForge.ideSyncTask generateModMetadata
 publishing {
     publications {
         register('mavenJava', MavenPublication) {
+            artifactId = mod_artifact_id
             from components.java
         }
     }
